@@ -121,6 +121,11 @@ class PublicCv(BaseModel):
     headline: str = Field(default="", max_length=200)
     summary: str = Field(default="", max_length=4000)
     summary_why: str = Field(default="", max_length=1000)
+    # The headline and summary as they were in the candidate's own CV, so the
+    # page can show "before / after" and give the original back when the visitor
+    # does not accept the rewrite. Empty when the CV had none.
+    original_headline: str = Field(default="", max_length=200)
+    original_summary: str = Field(default="", max_length=4000)
     experiences: list[PublicExperience] = Field(default_factory=list, max_length=20)
     skills: list[PublicSkill] = Field(default_factory=list, max_length=100)
     formations: list[PublicFormation] = Field(default_factory=list, max_length=30)
@@ -368,6 +373,8 @@ async def generate_cv(
         headline=optimization.headline,
         summary=optimization.summary,
         summary_why=optimization.summary_why,
+        original_headline=(profile.headline or "")[:200],
+        original_summary=(profile.professional_summary or "")[:4000],
         experiences=experiences,
         skills=[PublicSkill.model_validate(s) for s in optimization.skills],
         formations=[PublicFormation.model_validate(f) for f in adapted.formations],

@@ -113,6 +113,21 @@ async def _generate(client: AsyncClient, offer: str = OFFER, **extra):
     )
 
 
+async def test_returns_the_original_headline_and_summary_for_before_after(
+    client: AsyncClient, monkeypatch
+) -> None:
+    _model(monkeypatch)
+    monkeypatch.setitem(_EXTRACTED, "professional_summary", "Chef de projet IT.")
+
+    body = (await _generate(client)).json()
+
+    # The adapted ones are the model's; the originals are the candidate's own.
+    assert body["headline"] == "Senior Product Owner"
+    assert body["original_headline"] == "Product Owner"
+    assert body["summary"] == "Data-driven product owner."
+    assert body["original_summary"] == "Chef de projet IT."
+
+
 async def test_needs_no_account_and_translates_into_the_offer_language(
     client: AsyncClient, monkeypatch
 ) -> None:
